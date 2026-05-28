@@ -1,0 +1,215 @@
+═══════════════════════════════════════════════════════════════════════════════
+HANDWRITING COMPARATOR - QUICK COMMAND REFERENCE
+═══════════════════════════════════════════════════════════════════════════════
+
+📋 COMMON COMMANDS:
+
+1. START THE APPLICATION
+   ├─ Streamlit UI:        streamlit run app/streamlit_app.py
+   ├─ Docker container:    docker run -p 8501:8501 handwriting-comparator
+   └─ Jupyter demo:        jupyter notebook notebooks/eval_demo.ipynb
+
+2. SETUP & INSTALLATION
+   ├─ Install deps:        pip install -r requirements.txt
+   ├─ Download spaCy:      python -m spacy download en_core_web_sm
+   ├─ Install Tesseract:   brew install tesseract (macOS)
+   │                       sudo apt-get install tesseract-ocr (Ubuntu)
+   └─ Generate samples:    python scripts/gen_synthetic_samples.py
+
+3. TESTING
+   ├─ Run all tests:       pytest src/tests/ -v
+   ├─ With coverage:       pytest --cov=src --cov-report=html
+   ├─ Specific file:       pytest src/tests/test_ocr.py -v
+   └─ Integration only:    pytest src/tests/test_integration.py -v
+
+4. DOCKER
+   ├─ Build image:         docker build -t handwriting-comparator .
+   ├─ Run container:       docker run -p 8501:8501 handwriting-comparator
+   └─ With volume:         docker run -p 8501:8501 -v $(pwd)/data:/app/data handwriting-comparator
+
+5. DEVELOPMENT
+   ├─ Create venv:         python -m venv venv
+   ├─ Activate venv:       source venv/bin/activate (macOS/Linux)
+   │                       venv\Scripts\activate (Windows)
+   ├─ Check syntax:        python -m py_compile src/**/*.py
+   └─ Format code:         autopep8 --in-place --aggressive src/**/*.py
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION:
+
+Quick Start:           cat QUICKSTART.md
+Full Guide:           cat README.md
+System Design:        cat ARCHITECTURE.md
+Performance Report:   cat EVALUATION_REPORT.md
+Project Summary:      cat PROJECT_SUMMARY.md
+File Manifest:        cat MANIFEST.md
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔍 EXPLORING THE CODE:
+
+Core Pipeline:        cat src/pipeline.py | head -100
+Configuration:        cat src/utils/constants.py
+Data Structures:      cat src/utils/data_structures.py
+OCR Module:          cat src/ocr/paddle_ocr.py | head -100
+NLP Module:          cat src/nlp/text_normalizer.py | head -100
+Tests:               ls -la src/tests/
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 GETTING STARTED IN 60 SECONDS:
+
+Step 1: Install
+  pip install -r requirements.txt
+  brew install tesseract
+
+Step 2: Generate Samples
+  python scripts/gen_synthetic_samples.py
+
+Step 3: Run Tests
+  pytest src/tests/ -v
+
+Step 4: Start App
+  streamlit run app/streamlit_app.py
+
+Step 5: Open Browser
+  http://localhost:8501
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💾 FILE LOCATIONS:
+
+Main App:              app/streamlit_app.py
+Pipeline:              src/pipeline.py
+OCR:                   src/ocr/paddle_ocr.py
+LaTeX:                 src/latex/__init__.py
+NLP:                   src/nlp/
+Math:                  src/math/
+Visualization:         src/viz/__init__.py
+Tests:                 src/tests/
+Jupyter Demo:          notebooks/eval_demo.ipynb
+Sample Generator:      scripts/gen_synthetic_samples.py
+Configuration:         src/utils/constants.py
+Docker:                dockerfile
+Requirements:          requirements.txt
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 PYTHON API USAGE:
+
+from src.pipeline import HandwritingComparatorPipeline
+
+# Initialize pipeline
+pipeline = HandwritingComparatorPipeline()
+
+# Compare images
+result = pipeline.compare("teacher.png", "student.png")
+
+# Access results
+print(f"Similarity: {result.semantic_similarity:.1%}")
+print(f"Matches: {len([d for d in result.token_diffs if d.operation == 'match'])}")
+print(f"Math Equivalent: {result.math_equivalence.is_equivalent}")
+
+# Generate annotated image
+annotated = pipeline.annotate("student.png", result.token_diffs)
+
+# Save results
+import json
+with open("report.json", "w") as f:
+    json.dump(result.to_dict(), f, indent=2, default=str)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🐛 TROUBLESHOOTING:
+
+Problem: "No module named paddleocr"
+Solution: pip install paddleocr
+
+Problem: "Tesseract not found"
+Solution: brew install tesseract (macOS) or apt-get install tesseract-ocr (Linux)
+
+Problem: "spaCy model not found"
+Solution: python -m spacy download en_core_web_sm
+
+Problem: "SentenceTransformer model download fails"
+Solution: python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+
+Problem: Memory issues
+Solution: Reduce image size in src/utils/constants.py (MAX_IMAGE_SIZE = (1024, 1024))
+
+Problem: Slow processing
+Solution: Reduce OCR confidence threshold: OCR_CONFIDENCE_THRESHOLD = 0.3
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📊 PERFORMANCE EXPECTATIONS:
+
+Image Loading:        0.1s
+OCR Extraction:       2-4s
+LaTeX Conversion:     0.2-0.5s
+Text Normalization:   0.1s
+Semantic Similarity:  0.5-1s
+Token Alignment:      0.1s
+Math Equivalence:     0.2-0.5s
+Visualization:        0.3-0.5s
+─────────────────────────────
+TOTAL PIPELINE:       3-10s (CPU-only)
+
+Memory Usage:         ~500MB peak
+Model Size:           ~400MB (cached after first run)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICATION CHECKLIST:
+
+Before deploying:
+  [ ] All tests pass: pytest src/tests/ -v
+  [ ] Sample generation works: python scripts/gen_synthetic_samples.py
+  [ ] Docker builds: docker build -t handwriting-comparator .
+  [ ] App starts: streamlit run app/streamlit_app.py
+  [ ] Dependencies installed: pip list | grep -E "paddleocr|streamlit|spacy"
+  [ ] System packages: which tesseract
+  [ ] Model cache exists: python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 KEY FILES TO UNDERSTAND:
+
+Start Here:
+  1. QUICKSTART.md        - 5-minute setup
+  2. README.md            - Full documentation
+  3. app/streamlit_app.py - User interface
+  4. src/pipeline.py      - Core pipeline
+
+Deep Dive:
+  1. ARCHITECTURE.md      - System design
+  2. src/ocr/paddle_ocr.py - OCR details
+  3. src/math/math_equivalence.py - Math checking
+  4. notebooks/eval_demo.ipynb - Interactive demo
+
+Reference:
+  1. EVALUATION_REPORT.md - Performance & limits
+  2. PROJECT_SUMMARY.md   - Project stats
+  3. MANIFEST.md          - File inventory
+  4. src/utils/constants.py - Configuration
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 NEXT STEPS:
+
+1. Read QUICKSTART.md for 5-minute setup
+2. Run pytest to verify all tests pass
+3. Try: streamlit run app/streamlit_app.py
+4. Upload sample images via web UI
+5. Review EVALUATION_REPORT.md for known limitations
+6. Check ARCHITECTURE.md to understand the system
+7. Explore notebooks/eval_demo.ipynb for interactive demo
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Last Updated: January 2024
+Project Version: 1.0.0
+Status: Production Ready ✅
+
+═══════════════════════════════════════════════════════════════════════════════

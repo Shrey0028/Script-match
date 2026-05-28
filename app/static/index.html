@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwriting Comparator - Premium Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+    <!-- Shepherd.js Tour CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/shepherd.js@11/dist/css/shepherd.css">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Glows -->
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">📝</span>
+                <div class="logo-text">
+                    <h1>Handwriting Comparator</h1>
+                    <p class="logo-tagline">Advanced Math & OCR Comparative Analysis</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <button id="theme-toggle" class="btn-theme" aria-label="Toggle Theme">🌙</button>
+                <span class="status-indicator online"></span>
+                <span class="status-label">Pipeline Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <main class="dashboard-grid">
+            <!-- Sidebar Controls -->
+            <section class="sidebar-panel glass-card">
+                <h2 class="section-title">⚙️ Configuration</h2>
+                
+                <div class="control-group">
+                    <label class="control-label" for="use-spacy">
+                        <span>Use spaCy NLP Engine</span>
+                        <span class="badge badge-info">Highly Accurate</span>
+                    </label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="use-spacy">
+                        <label for="use-spacy" class="toggle-slider"></label>
+                    </div>
+                    <p class="control-help">Enables detailed linguistic lemmatization. Slightly slower.</p>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="ocr-threshold">
+                        <span>OCR Confidence Target</span>
+                        <span class="value-display" id="ocr-val">0.50</span>
+                    </label>
+                    <input type="range" id="ocr-threshold" min="0.1" max="1.0" step="0.05" value="0.50">
+                    <p class="control-help">Filters out lower-confidence OCR bounding boxes.</p>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="semantic-threshold">
+                        <span>Similarity Success Boundary</span>
+                        <span class="value-display" id="sem-val">0.70</span>
+                    </label>
+                    <input type="range" id="semantic-threshold" min="0.1" max="1.0" step="0.05" value="0.70">
+                    <p class="control-help">Minimum threshold to classify the text similarity as a passing score.</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <h3 class="subsection-title">🖼️ Upload Answer Sheets</h3>
+                
+                <!-- File Input Areas -->
+                <div class="upload-section">
+                    <p class="upload-label">👨‍🏫 Teacher Answer Key</p>
+                    <div class="drop-zone" id="teacher-dropzone">
+                        <input type="file" id="teacher-file" accept="image/*" class="file-input">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📤</span>
+                            <p class="drop-text">Drag & drop or <span>browse</span></p>
+                            <p class="drop-sub">JPG, PNG, JPEG</p>
+                        </div>
+                        <div class="preview-container hidden" id="teacher-preview-container">
+                            <img src="" alt="Teacher preview" class="img-preview" id="teacher-preview">
+                            <button type="button" class="remove-btn" id="remove-teacher">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-section mt-4">
+                    <p class="upload-label">👨‍🎓 Student Submission</p>
+                    <div class="drop-zone" id="student-dropzone">
+                        <input type="file" id="student-file" accept="image/*" class="file-input">
+                        <div class="drop-zone-content">
+                            <span class="drop-icon">📤</span>
+                            <p class="drop-text">Drag & drop or <span>browse</span></p>
+                            <p class="drop-sub">JPG, PNG, JPEG</p>
+                        </div>
+                        <div class="preview-container hidden" id="student-preview-container">
+                            <img src="" alt="Student preview" class="img-preview" id="student-preview">
+                            <button type="button" class="remove-btn" id="remove-student">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary mt-6" id="compare-btn" disabled>
+                    <span class="btn-text">🔍 Run Handwriting Comparison</span>
+                </button>
+            </section>
+
+            <!-- Results Panel (Visible after comparison) -->
+            <section class="results-panel">
+                <!-- Welcome/Empty State -->
+                <div class="empty-state glass-card" id="empty-state">
+                    <div class="empty-icon-wrapper">
+                        <span class="empty-icon">📈</span>
+                    </div>
+                    <h2>No Comparison Generated Yet</h2>
+                    <p>Upload a teacher reference key and a student submission in the left panel, then run the pipeline to start the analysis.</p>
+                </div>
+
+                <!-- Loader state -->
+                <div class="loader-container glass-card hidden" id="loader-container">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h2 class="loader-title">Analyzing Answer Sheets</h2>
+                    <p class="loader-message" id="loader-message">Initializing neural models...</p>
+                </div>
+
+                <!-- Analysis Workspace -->
+                <div class="workspace-layout hidden" id="workspace-layout">
+                    <!-- Metrics Row -->
+                    <div class="metrics-row">
+                        <!-- Card 1: Semantic Similarity -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Semantic Similarity</span>
+                                <span class="metric-icon">🧠</span>
+                            </div>
+                            <div class="metric-body">
+                                <div class="metric-gauge-container">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__background" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="48" cx="60" cy="60"/>
+                                        <circle class="progress-ring__circle" id="similarity-ring" stroke="var(--primary)" stroke-width="8" fill="transparent" r="48" cx="60" cy="60"/>
+                                    </svg>
+                                    <div class="metric-value-overlay" id="similarity-value">0%</div>
+                                </div>
+                            </div>
+                            <div class="metric-footer">
+                                <span class="status-badge" id="similarity-status">Pending</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Token Match Rate -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Token Match Rate</span>
+                                <span class="metric-icon">🔤</span>
+                            </div>
+                            <div class="metric-body">
+                                <div class="metric-gauge-container">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__background" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="48" cx="60" cy="60"/>
+                                        <circle class="progress-ring__circle" id="match-ring" stroke="var(--success)" stroke-width="8" fill="transparent" r="48" cx="60" cy="60"/>
+                                    </svg>
+                                    <div class="metric-value-overlay" id="match-value">0%</div>
+                                </div>
+                            </div>
+                            <div class="metric-footer">
+                                <span class="metric-subtext" id="match-stats">0 of 0 aligned</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Math Equivalence -->
+                        <div class="metric-card glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Symbolic Math Equivalence</span>
+                                <span class="metric-icon">🔢</span>
+                            </div>
+                            <div class="metric-body math-body">
+                                <div class="math-status-wrapper">
+                                    <span class="math-status-icon" id="math-status-icon">❓</span>
+                                    <span class="math-status-text" id="math-status-text">Not Checked</span>
+                                </div>
+                            </div>
+                            <div class="metric-footer">
+                                <span class="metric-subtext" id="math-status-desc">SymPy symbolic evaluation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Tabs Container -->
+                    <div class="workspace-tabs-card glass-card mt-6">
+                        <div class="tabs-header">
+                            <button class="tab-btn active" data-tab="tab-vis">🖼️ Visual Highlights</button>
+                            <button class="tab-btn" data-tab="tab-tokens">🔤 Token Alignment</button>
+                            <button class="tab-btn" data-tab="tab-math">🔢 Math Analysis</button>
+                            <button class="tab-btn" data-tab="tab-export">💾 Reports & Exports</button>
+                        </div>
+
+                        <div class="tab-content active" id="tab-vis">
+                            <div class="annotation-workspace">
+                                <div class="annotation-panel">
+                                    <h4>Annotated Student Response</h4>
+                                    <div class="annotated-image-container">
+                                        <img src="" alt="Annotated student image" class="annotated-img" id="annotated-student-img">
+                                    </div>
+                                    <div class="legend-strip">
+                                        <span class="legend-item"><span class="legend-color match"></span> Match</span>
+                                        <span class="legend-item"><span class="legend-color mismatch"></span> Mismatch</span>
+                                        <span class="legend-item"><span class="legend-color insertion"></span> Insertion</span>
+                                        <span class="legend-item"><span class="legend-color deletion"></span> Deletion</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-tokens">
+                            <div class="token-workspace">
+                                <h3>Alignment Operation Timeline</h3>
+                                <p class="section-desc">Below are the token comparisons tracked dynamically from the alignment sequence matcher.</p>
+                                
+                                <div class="token-filters mt-4">
+                                    <button class="filter-btn active" data-filter="all">All Tokens</button>
+                                    <button class="filter-btn" data-filter="match">Matches</button>
+                                    <button class="filter-btn" data-filter="mismatch">Mismatches</button>
+                                    <button class="filter-btn" data-filter="insertion">Insertions</button>
+                                    <button class="filter-btn" data-filter="deletion">Deletions</button>
+                                </div>
+
+                                <div class="token-table-wrapper mt-4">
+                                    <table class="token-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Operation</th>
+                                                <th>Teacher Token (Reference)</th>
+                                                <th>Student Token (Submitted)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="token-table-body">
+                                            <!-- Dynamic Rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-math">
+                            <div class="math-analysis-panel">
+                                <h3>LaTeX Equation Parsing & Validation</h3>
+                                <p class="section-desc">Symbolic math evaluation compiles LaTeX notation detected in OCR regions and compares them using algebra kernels.</p>
+                                
+                                <div class="expression-comparison-grid mt-6">
+                                    <div class="expression-card teacher">
+                                        <span class="exp-label">Teacher Formula (Reference)</span>
+                                        <div class="exp-box" id="math-teacher-expr">No LaTeX extracted</div>
+                                    </div>
+                                    <div class="expression-card student">
+                                        <span class="exp-label">Student Formula (Submitted)</span>
+                                        <div class="exp-box" id="math-student-expr">No LaTeX extracted</div>
+                                    </div>
+                                </div>
+
+                                <div class="math-feedback-box mt-6" id="math-feedback-container">
+                                    <h4 id="math-feedback-title">Evaluation Details</h4>
+                                    <p id="math-feedback-body">Please upload sheets with mathematical equations to see parsing results.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-content" id="tab-export">
+                            <div class="export-panel">
+                                <h3>Save Reports & Annotated Assets</h3>
+                                <p class="section-desc">Download complete diagnostics of the handwriting analysis to integrate into your learning pipeline.</p>
+                                
+                                <div class="export-actions-grid mt-6">
+                                    <div class="export-action-card">
+                                        <span class="action-icon">📊</span>
+                                        <h4>Full Comparative JSON Report</h4>
+                                        <p>Download complete bounding box targets, similarity stats, and token mappings.</p>
+                                        <button class="btn btn-secondary mt-4" id="download-json-btn">📥 Download JSON</button>
+                                    </div>
+                                    <div class="export-action-card">
+                                        <span class="action-icon">🖼️</span>
+                                        <h4>High-Res Annotated Canvas</h4>
+                                        <p>Download student's submission sheet marked up with difference classifications.</p>
+                                        <button class="btn btn-secondary mt-4" id="download-img-btn">📥 Download PNG</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Handwriting Comparator v1.0.0 &bull; Built with FastAPI, PaddleOCR, SentenceTransformers and SymPy.</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/shepherd.js@11/dist/js/shepherd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

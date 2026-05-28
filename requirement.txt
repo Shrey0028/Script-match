@@ -1,0 +1,27 @@
+# Core dependencies
+streamlit==1.28.1
+numpy==1.24.3
+opencv-python==4.8.0.76
+Pillow==10.0.0
+scipy==1.11.2
+
+# OCR
+paddleocr==2.7.0.3
+pytesseract==0.3.10
+
+# NLP
+spacy==3.6.1
+nltk==3.8.1
+sentence-transformers==2.2.2
+
+# Math
+sympy==1.12
+latex2sympy==2.2
+
+# Testing
+pytest==7.4.0
+pytest-cov==4.1.0
+
+# Utilities
+python-dotenv==1.0.0
+tqdm==4.66.1

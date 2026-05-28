@@ -1,0 +1,36 @@
+# Core dependencies
+streamlit>=1.35.0
+numpy>=1.26.0
+opencv-python>=4.10.0
+Pillow>=10.2.0
+scipy>=1.13.0
+
+# OCR
+paddleocr>=2.8.0
+pytesseract>=0.3.10
+
+# NLP
+spacy>=3.7.0
+nltk>=3.9.0
+sentence-transformers>=3.0.0
+
+# Math
+sympy>=1.13
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.1
+
+# Additional for Python 3.13 compatibility
+setuptools>=70.0.0
+
+# API Server
+fastapi>=0.110.0
+uvicorn>=0.28.0
+python-multipart>=0.0.9
+antlr4-python3-runtime==4.11
+
